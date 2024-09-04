@@ -53,24 +53,40 @@ helps ensure long-term maintenance and continued development. Thank you! 🚀
 
 ## Quickstart example
 
-Once [installed](#install), you can use the following code to access the
-Docker API of your local docker daemon:
+Once [installed](#install) together with [reactphp/async](https://github.com/reactphp/async),
+you can use the following code to run a command in a new container on your local
+Docker daemon, similar to `docker run --rm alpine echo hello world`:
 
 ```php
 <?php
+
+use function React\Async\await;
 
 require __DIR__ . '/vendor/autoload.php';
 
 $docker = new Clue\React\Docker\Client();
 
-$docker->imageSearch('clue')->then(function (array $images) {
-    var_dump($images);
-}, function (Exception $e) {
-    echo 'Error: ' . $e->getMessage() . PHP_EOL;
-});
+// pull image unless it is already available, just like `docker run` does
+try {
+    await($docker->imageInspect('alpine:latest'));
+} catch (Exception $e) {
+    await($docker->imageCreate('alpine:latest'));
+}
+
+$container = await($docker->containerCreate([
+    'Image' => 'alpine:latest',
+    'Cmd' => ['echo', 'hello world']
+]));
+
+await($docker->containerStart($container['Id']));
+await($docker->containerWait($container['Id']));
+
+echo await($docker->containerLogs($container['Id']));
+await($docker->containerRemove($container['Id']));
 ```
 
-See also the [examples](examples/).
+See also the [examples](examples/), such as how to keep doing other things
+while [running a container in the background](examples/run.php).
 
 ## Usage
 
@@ -106,12 +122,15 @@ All public methods on the `Client` resemble the API described in the [Docker Eng
 ```php
 $docker->containerList($all, $size);
 $docker->containerCreate($config, $name);
-$docker->containerStart($name);
-$docker->containerKill($name, $signal);
-$docker->containerRemove($name, $v, $force);
+$docker->containerStart($container);
+$docker->containerWait($container, $condition);
+$docker->containerLogs($container, $follow, $stdout, $stderr, $since, $timestamps, $tail);
+$docker->containerKill($container, $signal);
+$docker->containerRemove($container, $v, $force);
 
 $docker->imageList($all);
 $docker->imageSearch($term);
+$docker->imageInspect($image);
 $docker->imageCreate($fromImage, $fromSrc, $repo, $tag, $registry, $registryAuth);
 
 $docker->info();
@@ -144,7 +163,7 @@ $docker->version()->then(
     function (Exception $e) {
         echo 'Error: ' . $e->getMessage() . PHP_EOL;
     }
-});
+);
 ```
 
 If this looks strange to you, you can also use the more traditional [blocking API](#blocking).
