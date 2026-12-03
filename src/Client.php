@@ -141,7 +141,7 @@ class Client
      * certain event types, images and/or containers etc. like this:
      * <code>
      * $filters = array(
-     *     'image' => array('ubuntu', 'busybox'),
+     *     'image' => array('ubuntu', 'alpine'),
      *     'event' => array('create')
      * );
      * </code>
@@ -175,7 +175,7 @@ class Client
      * certain event types, images and/or containers etc. like this:
      * <code>
      * $filters = array(
-     *     'image' => array('ubuntu', 'busybox'),
+     *     'image' => array('ubuntu', 'alpine'),
      *     'event' => array('create')
      * );
      * </code>
@@ -224,7 +224,7 @@ class Client
     /**
      * Create a container
      *
-     * @param array       $config e.g. `array('Image' => 'busybox', 'Cmd' => 'date')` (see link)
+     * @param array       $config e.g. `array('Image' => 'alpine', 'Cmd' => 'date')` (see link)
      * @param string|null $name   (optional) name to assign to this container
      * @return PromiseInterface Promise<array> container properties `array('Id' => $containerId', 'Warnings' => array())`
      * @link https://docs.docker.com/engine/api/v1.40/#operation/ContainerCreate

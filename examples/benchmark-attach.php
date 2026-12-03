@@ -4,11 +4,11 @@
 // it can receive its output.
 //
 // $ php examples/benchmark-attach.php
-// $ php examples/benchmark-attach.php busybox echo -n hello
+// $ php examples/benchmark-attach.php alpine echo -n hello
 //
 // Expect this to be noticeably faster than the (totally unfair) equivalent:
 //
-// $ docker run -i --rm --log-driver=none busybox dd if=/dev/zero bs=1M count=1000 status=none | dd of=/dev/null
+// $ docker run -i --rm --log-driver=none alpine dd if=/dev/zero bs=1M count=1000 status=none | dd of=/dev/null
 
 use React\EventLoop\Loop;
 
@@ -18,7 +18,7 @@ if (extension_loaded('xdebug')) {
     echo 'NOTICE: The "xdebug" extension is loaded, this has a major impact on performance.' . PHP_EOL;
 }
 
-$image = 'busybox';
+$image = 'alpine';
 $cmd = array('dd', 'if=/dev/zero', 'bs=1M', 'count=1000', 'status=none');
 
 if (isset($argv[1])) {

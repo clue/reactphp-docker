@@ -162,7 +162,7 @@ use function React\Async\await;
 
 $docker = new Clue\React\Docker\Client();
 
-$promise = $docker->imageInspect('busybox');
+$promise = $docker->imageInspect('alpine');
 
 try {
     $results = await($promise);
@@ -179,7 +179,7 @@ use function React\Async\await;
 use function React\Promise\all;
 
 $promises = array(
-    $docker->imageInspect('busybox'),
+    $docker->imageInspect('alpine'),
     $docker->imageInspect('ubuntu'),
 );
 

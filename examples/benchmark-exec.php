@@ -5,7 +5,7 @@
 //
 // Before starting the benchmark, you have to start a container first, such as:
 //
-// $ docker run -it --rm --name=foo busybox sh
+// $ docker run -it --rm --name=foo alpine sh
 // $ php examples/benchmark-exec.php
 // $ php examples/benchmark-exec.php foo echo -n hello
 //

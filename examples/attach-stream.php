@@ -3,7 +3,7 @@
 // this example shows how the containerAttachStream() call can be used to get the output of the given container.
 // demonstrates the streaming attach API, which can be used to dump the container output as it arrives
 //
-// $ docker run -it --rm --name=foo busybox sh
+// $ docker run -it --rm --name=foo alpine sh
 // $ php examples/attach-stream.php foo
 
 require __DIR__ . '/../vendor/autoload.php';
