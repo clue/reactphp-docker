@@ -61,9 +61,9 @@ Docker API of your local docker daemon:
 
 require __DIR__ . '/vendor/autoload.php';
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$client->imageSearch('clue')->then(function (array $images) {
+$docker->imageSearch('clue')->then(function (array $images) {
     var_dump($images);
 }, function (Exception $e) {
     echo 'Error: ' . $e->getMessage() . PHP_EOL;
@@ -79,7 +79,7 @@ See also the [examples](examples/).
 The `Client` is responsible for assembling and sending HTTP requests to the Docker Engine API.
 
 ```php
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 ```
 
 This class takes an optional `LoopInterface|null $loop` parameter that can be used to
@@ -93,10 +93,10 @@ Unix domain socket path, you may optionally pass an explicit URL like this:
 
 ```php
 // explicitly use given UNIX socket path
-$client = new Clue\React\Docker\Client(null, 'unix:///var/run/docker.sock');
+$docker = new Clue\React\Docker\Client(null, 'unix:///var/run/docker.sock');
 
 // or connect via TCP/IP to a remote Docker Engine API
-$client = new Clue\React\Docker\Client(null, 'http://10.0.0.2:8000/');
+$docker = new Clue\React\Docker\Client(null, 'http://10.0.0.2:8000/');
 ```
 
 #### Commands
@@ -104,18 +104,18 @@ $client = new Clue\React\Docker\Client(null, 'http://10.0.0.2:8000/');
 All public methods on the `Client` resemble the API described in the [Docker Engine API documentation](https://docs.docker.com/develop/sdk/) like this:
 
 ```php
-$client->containerList($all, $size);
-$client->containerCreate($config, $name);
-$client->containerStart($name);
-$client->containerKill($name, $signal);
-$client->containerRemove($name, $v, $force);
+$docker->containerList($all, $size);
+$docker->containerCreate($config, $name);
+$docker->containerStart($name);
+$docker->containerKill($name, $signal);
+$docker->containerRemove($name, $v, $force);
 
-$client->imageList($all);
-$client->imageSearch($term);
-$client->imageCreate($fromImage, $fromSrc, $repo, $tag, $registry, $registryAuth);
+$docker->imageList($all);
+$docker->imageSearch($term);
+$docker->imageCreate($fromImage, $fromSrc, $repo, $tag, $registry, $registryAuth);
 
-$client->info();
-$client->version();
+$docker->info();
+$docker->version();
 
 // many, many more…
 ```
@@ -137,7 +137,7 @@ interface that makes it easy to react to when a command is completed
 (i.e. either successfully fulfilled or rejected with an error):
 
 ```php
-$client->version()->then(
+$docker->version()->then(
     function ($result) {
         var_dump('Result received', $result);
     },
@@ -160,9 +160,9 @@ await commands on the client like this:
 ```php
 use function React\Async\await;
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$promise = $client->imageInspect('busybox');
+$promise = $docker->imageInspect('busybox');
 
 try {
     $results = await($promise);
@@ -179,8 +179,8 @@ use function React\Async\await;
 use function React\Promise\all;
 
 $promises = array(
-    $client->imageInspect('busybox'),
-    $client->imageInspect('ubuntu'),
+    $docker->imageInspect('busybox'),
+    $docker->imageInspect('ubuntu'),
 );
 
 $inspections = await(all($promises));
@@ -196,9 +196,9 @@ The following API endpoints resolve with a buffered string of the command output
 (STDOUT and/or STDERR):
 
 ```php
-$client->containerAttach($container);
-$client->containerLogs($container);
-$client->execStart($exec);
+$docker->containerAttach($container);
+$docker->containerLogs($container);
+$docker->execStart($exec);
 ```
 
 Keep in mind that this means the whole string has to be kept in memory.
@@ -211,16 +211,16 @@ The following API endpoints complement the default Promise-based API and return
 a [`Stream`](https://github.com/reactphp/stream) instance instead:
 
 ```php
-$stream = $client->containerAttachStream($container);
-$stream = $client->containerLogsStream($container);
-$stream = $client->execStartStream($exec);
+$stream = $docker->containerAttachStream($container);
+$stream = $docker->containerLogsStream($container);
+$stream = $docker->execStartStream($exec);
 ```
 
 The resulting stream is a well-behaving readable stream that will emit
 the normal stream events:
 
 ```php
-$stream = $client->execStartStream($exec, $tty);
+$stream = $docker->execStartStream($exec, $tty);
 
 $stream->on('data', function ($data) {
     // data will be emitted in multiple chunk
@@ -245,7 +245,7 @@ event, so special care may have to be taken.
 Also note that this option has no effect if you execute with a TTY.
 
 ```php
-$stream = $client->execStartStream($exec, $tty, 'stderr');
+$stream = $docker->execStartStream($exec, $tty, 'stderr');
 
 $stream->on('data', function ($data) {
     echo 'STDOUT data: ' . $data;
@@ -276,8 +276,8 @@ The key takeway here is: *PHP is faster than you probably thought*.
 The following API endpoints resolve with a string in the [TAR file format](https://en.wikipedia.org/wiki/Tar_%28computing%29):
 
 ```php
-$client->containerExport($container);
-$client->containerArchive($container, $path);
+$docker->containerExport($container);
+$docker->containerArchive($container, $path);
 ```
 
 Keep in mind that this means the whole string has to be kept in memory.
@@ -290,8 +290,8 @@ The following API endpoints complement the default Promise-based API and return
 a [`Stream`](https://github.com/reactphp/stream) instance instead:
 
 ```php
-$stream = $client->containerExportStream($image);
-$stream = $client->containerArchiveStream($container, $path);
+$stream = $docker->containerExportStream($image);
+$stream = $docker->containerArchiveStream($container, $path);
 ```
 
 Accessing individual files in the TAR file format string or stream is out of scope
@@ -305,9 +305,9 @@ See also the [archive example](examples/archive.php) and the [export example](ex
 The following API endpoints take advantage of [JSON streaming](https://en.wikipedia.org/wiki/JSON_Streaming):
 
 ```php
-$client->imageCreate();
-$client->imagePush();
-$client->events();
+$docker->imageCreate();
+$docker->imagePush();
+$docker->events();
 ```
 
 What this means is that these endpoints actually emit any number of progress
@@ -329,7 +329,7 @@ The user-facing API hides this fact by resolving with an array of all individual
 progress events once the stream ends:
 
 ```php
-$client->imageCreate('clue/streamripper')->then(
+$docker->imageCreate('clue/streamripper')->then(
     function (array $data) {
         // $data is an array of *all* elements in the JSON stream
         var_dump($data);
@@ -354,10 +354,10 @@ The following API endpoints complement the default Promise-based API and return
 a [`Stream`](https://github.com/reactphp/stream) instance instead:
      
 ```php
-$stream = $client->imageCreateStream();
-$stream = $client->imagePushStream();
-$stream = $client->eventsStream();
-$stream = $client->containerStatsStream($container);
+$stream = $docker->imageCreateStream();
+$stream = $docker->imagePushStream();
+$stream = $docker->eventsStream();
+$stream = $docker->containerStatsStream($container);
 ```
 
 The resulting stream will emit the following events:
@@ -369,7 +369,7 @@ The resulting stream will emit the following events:
 * `close`: once the stream ends (either finished or after "error")
 
 ```php
-$stream = $client->imageCreateStream('clue/redis-benchmark');
+$stream = $docker->imageCreateStream('clue/redis-benchmark');
 
 $stream->on('data', function (array $data) {
     // data will be emitted for *each* complete element in the JSON stream

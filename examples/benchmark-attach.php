@@ -26,9 +26,9 @@ if (isset($argv[1])) {
     $cmd = array_slice($argv, 2);
 }
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$client->containerCreate(array(
+$docker->containerCreate(array(
     'Image' => $image,
     'Cmd' => $cmd,
     'Tty' => false,
@@ -37,12 +37,12 @@ $client->containerCreate(array(
             'Type' => 'none'
         )
     )
-))->then(function ($container) use ($client) {
-    $stream = $client->containerAttachStream($container['Id'], false, true);
+))->then(function ($container) use ($docker) {
+    $stream = $docker->containerAttachStream($container['Id'], false, true);
 
     // we're creating the container without a log, so first wait for attach stream before starting
-    Loop::addTimer(0.1, function () use ($client, $container) {
-        $client->containerStart($container['Id'])->then(null, 'printf');
+    Loop::addTimer(0.1, function () use ($docker, $container) {
+        $docker->containerStart($container['Id'])->then(null, 'printf');
     });
 
     $bytes = 0;
@@ -56,9 +56,9 @@ $client->containerCreate(array(
 
     // show stats when stream ends
     $start = microtime(true);
-    $stream->on('close', function () use ($client, &$bytes, $start, $container) {
+    $stream->on('close', function () use ($docker, &$bytes, $start, $container) {
         $time = microtime(true) - $start;
-        $client->containerRemove($container['Id'])->then(null, 'printf');
+        $docker->containerRemove($container['Id'])->then(null, 'printf');
 
         echo 'Received ' . $bytes . ' bytes in ' . round($time, 1) . 's => ' . round($bytes / $time / 1000000, 1) . ' MB/s' . PHP_EOL;
     });

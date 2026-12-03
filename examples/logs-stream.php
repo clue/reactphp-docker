@@ -8,9 +8,9 @@ require __DIR__ . '/../vendor/autoload.php';
 $container = isset($argv[1]) ? $argv[1] : 'asd';
 echo 'Dumping logs (last 100 lines) of container "' . $container . '" (pass as argument to this example)' . PHP_EOL;
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$stream = $client->containerLogsStream($container, true, true, true, 0, false, 100);
+$stream = $docker->containerLogsStream($container, true, true, true, 0, false, 100);
 
 $stream->on('data', function ($data) {
     // escape control characters except \t, \r and \n

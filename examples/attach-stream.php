@@ -11,9 +11,9 @@ require __DIR__ . '/../vendor/autoload.php';
 $container = isset($argv[1]) ? $argv[1] : 'foo';
 echo 'Dumping output of container "' . $container . '" (pass as argument to this example)' . PHP_EOL;
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$stream = $client->containerAttachStream($container, true, true);
+$stream = $docker->containerAttachStream($container, true, true);
 
 $stream->on('data', function ($data) {
     // escape control characters except \t, \r and \n

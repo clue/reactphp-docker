@@ -45,10 +45,10 @@ class Client
      *
      * ```php
      * // explicitly use given UNIX socket path
-     * $client = new Clue\React\Docker\Client(null, 'unix:///var/run/docker.sock');
+     * $docker = new Clue\React\Docker\Client(null, 'unix:///var/run/docker.sock');
      *
      * // or connect via TCP/IP to a remote Docker Engine API
-     * $client = new Clue\React\Docker\Client(null, 'http://10.0.0.2:8000/');
+     * $docker = new Clue\React\Docker\Client(null, 'http://10.0.0.2:8000/');
      * ```
      *
      * @param ?LoopInterface $loop
