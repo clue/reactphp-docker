@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.7.0 (2027-01-01)
+
+*   Feature: Add `$condition` parameter to `containerWait()` to wait for next exit or removal.
+    (#97 by @abretschneider)
+
+    ```php
+    // new: wait for container to be removed instead of just stopped
+    $docker->containerWait($container['Id'], 'removed');
+    ```
+
+*   Feature: Remove `rize/uri-template` and `react/promise-stream` dependencies to reduce footprint.
+    (#106 and #107 by @clue)
+
+*   Fix: Fix custom `$stderrEvent` for `containerAttachStream()` and `containerLogsStream()`, previously never emitted.
+    (#108 by @clue)
+
+*   Fix: Fix registry auth and options for `networkConnect()`, `networkDisconnect()`, `execCreate()` and `containerCommit()`.
+    (#102, #103, #104 and #105 by @clue)
+
+*   Improve documentation and test suite, add new `docker run` example and support PHP 8.6 and Docker 29.
+    (#98, #99, #101 and #110 by @clue and #109 by @PaulRotmann)
+
 ## 1.6.0 (2026-03-08)
 
 *   Feature: Improve PHP 8.4+ and PHP 8.5+ support and update test environment.
