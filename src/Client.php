@@ -45,10 +45,10 @@ class Client
      *
      * ```php
      * // explicitly use given UNIX socket path
-     * $client = new Clue\React\Docker\Client(null, 'unix:///var/run/docker.sock');
+     * $docker = new Clue\React\Docker\Client(null, 'unix:///var/run/docker.sock');
      *
      * // or connect via TCP/IP to a remote Docker Engine API
-     * $client = new Clue\React\Docker\Client(null, 'http://10.0.0.2:8000/');
+     * $docker = new Clue\React\Docker\Client(null, 'http://10.0.0.2:8000/');
      * ```
      *
      * @param ?LoopInterface $loop
@@ -141,7 +141,7 @@ class Client
      * certain event types, images and/or containers etc. like this:
      * <code>
      * $filters = array(
-     *     'image' => array('ubuntu', 'busybox'),
+     *     'image' => array('ubuntu', 'alpine'),
      *     'event' => array('create')
      * );
      * </code>
@@ -175,7 +175,7 @@ class Client
      * certain event types, images and/or containers etc. like this:
      * <code>
      * $filters = array(
-     *     'image' => array('ubuntu', 'busybox'),
+     *     'image' => array('ubuntu', 'alpine'),
      *     'event' => array('create')
      * );
      * </code>
@@ -224,7 +224,7 @@ class Client
     /**
      * Create a container
      *
-     * @param array       $config e.g. `array('Image' => 'busybox', 'Cmd' => 'date')` (see link)
+     * @param array       $config e.g. `array('Image' => 'alpine', 'Cmd' => 'date')` (see link)
      * @param string|null $name   (optional) name to assign to this container
      * @return PromiseInterface Promise<array> container properties `array('Id' => $containerId', 'Warnings' => array())`
      * @link https://docs.docker.com/engine/api/v1.40/#operation/ContainerCreate

@@ -22,7 +22,7 @@ if (isset($argv[1])) {
     $cmd = array_slice($argv, 2);
 }
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
 $out = new React\Stream\WritableResourceStream(STDOUT);
 $stderr = new React\Stream\WritableResourceStream(STDERR);
@@ -30,8 +30,8 @@ $stderr = new React\Stream\WritableResourceStream(STDERR);
 // unknown exit code by default
 $exit = 1;
 
-$client->execCreate($container, $cmd)->then(function ($info) use ($client, $out, $stderr, &$exit) {
-    $stream = $client->execStartStream($info['Id'], false, 'stderr');
+$docker->execCreate($container, $cmd)->then(function ($info) use ($docker, $out, $stderr, &$exit) {
+    $stream = $docker->execStartStream($info['Id'], false, 'stderr');
     $stream->pipe($out);
 
     // forward custom stderr event to STDERR stream
@@ -49,8 +49,8 @@ $client->execCreate($container, $cmd)->then(function ($info) use ($client, $out,
     });
 
     // remember exit code of executed command once it closes
-    $stream->on('close', function () use ($client, $info, &$exit) {
-        $client->execInspect($info['Id'])->then(function ($info) use (&$exit) {
+    $stream->on('close', function () use ($docker, $info, &$exit) {
+        $docker->execInspect($info['Id'])->then(function ($info) use (&$exit) {
             $exit = $info['ExitCode'];
         }, function (Exception $e) {
             echo 'Error: ' . $e->getMessage() . PHP_EOL;

@@ -13,9 +13,9 @@ $container = isset($argv[1]) ? $argv[1] : 'asd';
 $target = isset($argv[2]) ? $argv[2] : ($container . '.tar');
 echo 'Exporting whole container "' . $container . '" to "' . $target .'" (pass as arguments to this example)' . PHP_EOL;
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$stream = $client->containerExportStream($container);
+$stream = $docker->containerExportStream($container);
 
 $stream->on('error', function (Exception $e) {
     // will be called if the container is invalid/does not exist

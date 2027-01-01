@@ -8,9 +8,9 @@ require __DIR__ . '/../vendor/autoload.php';
 $container = isset($argv[1]) ? $argv[1] : 'asd';
 echo 'Monitoring "' . $container . '" (pass as argument to this example)' . PHP_EOL;
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$stream = $client->containerStatsStream($container);
+$stream = $docker->containerStatsStream($container);
 
 $stream->on('data', function ($progress) {
     //echo 'progress: '. json_encode($progress, JSON_PRETTY_PRINT) . PHP_EOL;

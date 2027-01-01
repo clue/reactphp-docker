@@ -15,20 +15,20 @@ if (isset($argv[1])) {
     $cmd = array_slice($argv, 2);
 }
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$client->execCreate($container, $cmd)->then(function ($info) use ($client) {
+$docker->execCreate($container, $cmd)->then(function ($info) use ($docker) {
     echo 'Created with info: ' . json_encode($info) . PHP_EOL;
 
-    return $client->execInspect($info['Id']);
-})->then(function ($info) use ($client) {
+    return $docker->execInspect($info['Id']);
+})->then(function ($info) use ($docker) {
     echo 'Inspected after creation: ' . json_encode($info, JSON_PRETTY_PRINT) . PHP_EOL;
 
-    return $client->execStart($info['ID'])->then(function ($out) use ($client, $info) {
+    return $docker->execStart($info['ID'])->then(function ($out) use ($docker, $info) {
         echo 'Starting returned: ';
         var_dump($out);
 
-        return $client->execInspect($info['ID']);
+        return $docker->execInspect($info['ID']);
     });
 })->then(function ($info) {
     echo 'Inspected after execution: ' . json_encode($info, JSON_PRETTY_PRINT) . PHP_EOL;

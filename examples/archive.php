@@ -10,9 +10,9 @@ $container = isset($argv[1]) ? $argv[1] : 'asd';
 $path = isset($argv[2]) ? $argv[2] : '/etc/passwd';
 echo 'Container "' . $container . '" dumping "' . $path . '" (pass as arguments to this example)' . PHP_EOL;
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$stream = $client->containerArchiveStream($container, $path);
+$stream = $docker->containerArchiveStream($container, $path);
 
 $tar = new Clue\React\Tar\Decoder();
 

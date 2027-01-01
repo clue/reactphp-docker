@@ -8,9 +8,9 @@ require __DIR__ . '/../vendor/autoload.php';
 $image = isset($argv[1]) ? $argv[1] : 'clue/redis-benchmark';
 echo 'Pulling image "' . $image . '" (pass as argument to this example)' . PHP_EOL;
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$stream = $client->imageCreateStream($image);
+$stream = $docker->imageCreateStream($image);
 
 $stream->on('data', function ($progress) {
     echo 'progress: '. json_encode($progress) . PHP_EOL;

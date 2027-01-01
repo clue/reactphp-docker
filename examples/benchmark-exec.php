@@ -5,7 +5,7 @@
 //
 // Before starting the benchmark, you have to start a container first, such as:
 //
-// $ docker run -it --rm --name=foo busybox sh
+// $ docker run -it --rm --name=foo alpine sh
 // $ php examples/benchmark-exec.php
 // $ php examples/benchmark-exec.php foo echo -n hello
 //
@@ -27,10 +27,10 @@ if (isset($argv[1])) {
     $cmd = array_slice($argv, 2);
 }
 
-$client = new Clue\React\Docker\Client();
+$docker = new Clue\React\Docker\Client();
 
-$client->execCreate($container, $cmd)->then(function ($info) use ($client) {
-    $stream = $client->execStartStream($info['Id'], true);
+$docker->execCreate($container, $cmd)->then(function ($info) use ($docker) {
+    $stream = $docker->execStartStream($info['Id'], true);
 
     $bytes = 0;
     $stream->on('data', function ($chunk) use (&$bytes) {
@@ -43,7 +43,7 @@ $client->execCreate($container, $cmd)->then(function ($info) use ($client) {
 
     // show stats when stream ends
     $start = microtime(true);
-    $stream->on('close', function () use ($client, &$bytes, $start) {
+    $stream->on('close', function () use ($docker, &$bytes, $start) {
         $time = microtime(true) - $start;
 
         echo 'Received ' . $bytes . ' bytes in ' . round($time, 1) . 's => ' . round($bytes / $time / 1000000, 1) . ' MB/s' . PHP_EOL;
