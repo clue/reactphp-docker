@@ -3,6 +3,7 @@
 namespace Clue\React\Docker\Io;
 
 use Psr\Http\Message\ResponseInterface;
+use React\Http\Message\ResponseException;
 use React\Promise\Deferred;
 use React\Promise\PromiseInterface;
 use React\Stream\ReadableStreamInterface;
@@ -40,7 +41,26 @@ class StreamingParser
     {
         // text/plain
 
-        return new ReadableUnwrapStream($promise->then(function (ResponseInterface $response) {
+        $that = $this;
+
+        return new ReadableUnwrapStream($promise->then(function (ResponseInterface $response) use ($that) {
+            // error response: wait for the body to report Docker's error message
+            if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 400) {
+                return $that->bufferedStream($response->getBody())->then(function ($body) use ($response) {
+                    $message = null;
+
+                    $data = json_decode($body, true);
+                    if (is_array($data) && isset($data['message']) && is_string($data['message']) && $data['message'] !== '') {
+                        $message = $data['message'] . ' (' . $response->getStatusCode() . ' ' . $response->getReasonPhrase() . ')';
+                    }
+
+                    throw new ResponseException($response, $message);
+                }, function () use ($response) {
+                    // body could not be read: fall back to default message
+                    throw new ResponseException($response);
+                });
+            }
+
             return $response->getBody();
         }));
     }
@@ -86,6 +106,12 @@ class StreamingParser
 
         // error event rejects (stream closes afterwards)
         $stream->on('error', function ($e) use ($deferred) {
+            // pass on HTTP error responses as is to keep Docker's error message
+            if ($e instanceof ResponseException) {
+                $deferred->reject($e);
+                return;
+            }
+
             $deferred->reject(new RuntimeException(
                 'An error occured on the underlying stream while buffering: ' . $e->getMessage(),
                 $e->getCode(),

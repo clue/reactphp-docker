@@ -83,7 +83,8 @@ class Client
         }
 
         $browser = new Browser($connector, $loop);
-        $this->browser = $browser->withBase($url);
+        // handle HTTP error responses ourselves to report Docker's error message
+        $this->browser = $browser->withBase($url)->withRejectErrorResponse(false);
         $this->parser = new ResponseParser();
         $this->streamingParser = new StreamingParser();
     }

@@ -3,6 +3,7 @@
 namespace Clue\React\Docker\Io;
 
 use Psr\Http\Message\ResponseInterface;
+use React\Http\Message\ResponseException;
 
 /**
  * ResponseParser is a simple helper to return the buffered body of HTTP response objects
@@ -22,6 +23,18 @@ class ResponseParser
     {
         // text/plain
 
+        // error response: report Docker's error message from a JSON body such as `{"message":"…"}`
+        if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 400) {
+            $message = null;
+
+            $data = json_decode((string) $response->getBody(), true);
+            if (is_array($data) && isset($data['message']) && is_string($data['message']) && $data['message'] !== '') {
+                $message = $data['message'] . ' (' . $response->getStatusCode() . ' ' . $response->getReasonPhrase() . ')';
+            }
+
+            throw new ResponseException($response, $message);
+        }
+
         return (string)$response->getBody();
     }
 
@@ -35,7 +48,7 @@ class ResponseParser
     {
         // application/json
 
-        return json_decode((string)$response->getBody(), true);
+        return json_decode($this->expectPlain($response), true);
     }
 
     /**
